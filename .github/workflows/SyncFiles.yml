@@ -1,22 +1,32 @@
-name: Sync Files
+name: Sync Files to Destination Repo
 on:
   schedule:
-    - cron: '8 22 * * *'   # 每天 UTC 22:00，即北京 6:00
-  workflow_dispatch:
+    # 每天 UTC 22:00 执行 (北京时间次日 06:00)
+    - cron: '0 22 * * *'
+  workflow_dispatch: # 允许手动触发测试
 jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout source repository
+        uses: actions/checkout@v4
         with:
-          token: ${{ secrets.PAT_DOCSYNC_ACCESS_PRIVATE_REPOSITORY }}
-      - uses: dmnemec/copy_file_to_another_repo_action@main
+          fetch-depth: 0 # 获取完整历史，便于某些复杂同步场景，简单复制可省略
+      - name: Copy files to another repository
+        uses: dmnemec/copy_file_to_another_repo_action@main
         env:
           API_TOKEN_GITHUB: ${{ secrets.PAT_DOCSYNC_ACCESS_PRIVATE_REPOSITORY }}
         with:
+          # 源文件路径，支持空格分隔多个文件或 glob 模式，例如: 'dist/* README.md'
           source_file: 'nodes/list.txt'
+          # 目标仓库地址，格式: '用户名/仓库名'
           destination_repo: 'a14740/PublishedContent'
+          # 目标文件夹路径，如果不存在会自动创建
           destination_folder: 'nodes'
-          user_email: ''
-          user_name: 'sync-bot'
-          commit_message: 'auto: sync from source'
+          # 提交信息
+          commit_message: 'auto: sync updated files from source repo'
+          # 目标分支，默认为 master，如果是 main 分支请修改
+          destination_branch: 'main'
+          # 提交用户信息
+          user_email: 'github-actions[bot]@users.noreply.github.com'
+          user_name: 'github-actions[bot]'
