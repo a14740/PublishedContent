@@ -14,8 +14,7 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: 下载源文件
-        run: curl -fsSL -o FreeNodesMerged.txt \
-          https://github.com/Barabama/FreeNodes/raw/refs/heads/main/nodes/merged.txt
+        run: curl -fsSL -o FreeNodesMerged.txt https://github.com/Barabama/FreeNodes/raw/refs/heads/main/nodes/merged.txt
 
       - uses: stefanzweifel/git-auto-commit-action@v7
         with:
