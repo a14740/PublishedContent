@@ -1,0 +1,23 @@
+name: Sync File
+on:
+  schedule:
+    - cron: "17 20 * * *"      # UTC 04:00 = 北京时间 12:00
+  workflow_dispatch:          # 保留手动触发，便于试跑
+
+permissions:
+  contents: write             # 不加这行，推送会被拒
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: 下载源文件
+        run: curl -fsSL -o FreeNodesMerged.txt \
+          https://github.com/Barabama/FreeNodes/raw/refs/heads/main/nodes/merged.txt
+
+      - uses: stefanzweifel/git-auto-commit-action@v7
+        with:
+          commit_message: "auto: sync merged.txt"
+          file_pattern: nodes/FreeNodesMerged.txt
